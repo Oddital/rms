@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Oddital:RMS</title>
+<title>Oddital RMS</title>
 <style>
 :root{--bg:#eef0f3;--panel:#fff;--ink:#1c2130;--line:#d5d9e1;--beat:#8d94a5;--black:#e3e6ec;--g:#b7791f;--e:#0f8b8d;--t:#c23b4e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14151c;--panel:#1d1f29;--ink:#e9eaf0;--line:#30333f;--beat:#6a6f82;--black:#181a22}}
@@ -509,11 +509,11 @@ try{localStorage.setItem('rmsMix',JSON.stringify(mix));localStorage.setItem('rms
 catch(e){popup('Could not open','That is not an RMS project file.')}};
 
 {const t=document.getElementById('intro');
-setTimeout(()=>{t.classList.add('gone');setTimeout(()=>t.remove(),900)},2400);
+let timer;const leave=()=>{t.classList.add('gone');setTimeout(()=>t.remove(),900)},hold=()=>{clearTimeout(timer);timer=setTimeout(leave,2400)};
 const c=new (window.AudioContext||window.webkitAudioContext)();let rang=false;
 const note=(f,at,len,g,type)=>{const o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(g,at+.03);v.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(v);v.connect(c.destination);o.start(at);o.stop(at+len)};
-const chime=()=>{if(rang||c.state!=='running')return;rang=true;const n=c.currentTime+.05;note(65.4,n,1.8,.22,'sine');[261.6,329.6,392,493.9,587.3].forEach((f,i)=>{note(f,n+i*.11,1.9,.09,'triangle');note(f*2,n+i*.11,1.1,.025,'sine')});note(1046.5,n+.7,1.6,.06,'sine')};
-chime();c.onstatechange=chime;
+const chime=()=>{if(rang||c.state!=='running'||document.hidden||!t.isConnected||t.classList.contains('gone'))return;rang=true;hold();const n=c.currentTime+.05;note(65.4,n,1.8,.22,'sine');[261.6,329.6,392,493.9,587.3].forEach((f,i)=>{note(f,n+i*.11,1.9,.09,'triangle');note(f*2,n+i*.11,1.1,.025,'sine')});note(1046.5,n+.7,1.6,.06,'sine')};
+c.onstatechange=chime;const show=()=>{if(document.hidden)return;document.removeEventListener('visibilitychange',show);hold();chime()};document.addEventListener('visibilitychange',show);show();
 const wake=()=>{removeEventListener('pointerdown',wake,true);removeEventListener('keydown',wake,true);if(!rang)c.resume().then(chime)};
 addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true)}
 </script></body></html>
